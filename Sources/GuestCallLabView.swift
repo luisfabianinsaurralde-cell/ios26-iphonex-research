@@ -1,4 +1,97 @@
 import SwiftUI
+import Darwin
+
+/// Queries public APIs of the iOS host process only.
+/// These values do not come from an iOS 26 guest environment.
+private enum HostDiagnosticRunner {
+    static func run() -> String {
+        let startTicks = mach_absolute_time()
+
+        var timebase = mach_timebase_info_data_t(numer: 0, denom: 0)
+        let timebaseResult = mach_timebase_info(&timebase)
+        let processID = getpid()
+        let userID = getuid()
+
+        let endTicks = mach_absolute_time()
+        let elapsedTicks = endTicks &- startTicks
+
+        var lines = [
+            "mach_absolute_time_delta_ticks = \(elapsedTicks)",
+            "mach_timebase_info_return = \(timebaseResult)",
+            "numer = \(timebase.numer)",
+            "denom = \(timebase.denom)",
+            "host_pid = \(processID)",
+            "host_uid = \(userID)",
+            "source = ios_host"
+        ]
+
+        if timebaseResult == KERN_SUCCESS && timebase.denom != 0 {
+            let elapsedNanoseconds =
+                (Double(elapsedTicks) * Double(timebase.numer)) / Double(timebase.denom)
+            lines.insert(
+                "diagnostic_duration_ns = \(UInt64(elapsedNanoseconds.rounded()))",
+                at: 1
+            )
+        } else {
+            lines.insert("diagnostic_duration_ns = unavailable", at: 1)
+        }
+
+        return lines.joined(separator: "\n")
+    }
+}
+
+private struct HostDiagnosticsView: View {
+    @State private var output: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("DIAGNÓSTICO REAL DEL ANFITRIÓN")
+                .font(.caption.weight(.bold))
+                .tracking(1.1)
+                .foregroundStyle(.secondary)
+
+            Text("Consultas al iOS que está ejecutando esta aplicación")
+                .font(.headline)
+
+            Text("Esta prueba consulta APIs del proceso anfitrión: reloj Mach, base de tiempo, PID y UID. No consulta un sistema invitado.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Button {
+                output = HostDiagnosticRunner.run()
+            } label: {
+                Label("Consultar APIs reales del iPhone", systemImage: "waveform.path.ecg")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.green)
+
+            if let output {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("RESULTADO DEL ANFITRIÓN")
+                        .font(.caption.weight(.bold))
+                        .tracking(1)
+                        .foregroundStyle(.secondary)
+                    Text(output)
+                        .font(.system(.footnote, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(12)
+                .background(Color.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 12))
+            }
+
+            Text("Los resultados proceden del iOS instalado en el iPhone. Se muestran localmente y no se envían a un servidor.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 18))
+    }
+}
 
 /// Synthetic dispatcher for testing call routing only.
 /// It does not invoke Mach traps or BSD syscalls, load guest binaries, or access Apple firmware.
@@ -61,6 +154,8 @@ struct GuestCallLabView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            HostDiagnosticsView()
+
             Text("LAB DE DESPACHO SIMULADO")
                 .font(.caption.weight(.bold))
                 .tracking(1.2)
@@ -105,7 +200,7 @@ struct GuestCallLabView: View {
             .buttonStyle(.borderedProminent)
             .tint(.cyan)
 
-            if let output = output {
+            if let output {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("RESULTADO SINTÉTICO")
                         .font(.caption.weight(.bold))
