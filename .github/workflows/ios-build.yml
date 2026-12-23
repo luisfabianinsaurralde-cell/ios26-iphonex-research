@@ -50,6 +50,21 @@ jobs:
           CODE_SIGNING_ALLOWED=NO
           build
 
+      - name: Package device app as IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/DerivedData-Device/Build/Products/Debug-iphoneos/A11Lab.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -r "$RUNNER_TEMP/A11Lab-device.ipa" Payload
+
+      - name: Upload device IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: A11Lab-device-unsigned-ipa
+          path: ${{ runner.temp }}/A11Lab-device.ipa
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload simulator app
         uses: actions/upload-artifact@v4
         with:
