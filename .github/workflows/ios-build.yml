@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build with Xcode 16.4
+    name: Build and test with Xcode 16.4
     runs-on: macos-15
     steps:
       - name: Checkout repository
@@ -23,12 +23,33 @@ jobs:
         run: |
           xcodebuild -version
           xcodebuild -showsdks
+          xcrun simctl list devices available
 
       - name: Install XcodeGen
         run: brew install xcodegen
 
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
+
+      - name: Run ABI unit tests on iOS Simulator
+        run: |
+          xcodebuild test \
+            -project iOS26Research.xcodeproj \
+            -scheme iOS26Research \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData-Tests" \
+            -resultBundlePath "$RUNNER_TEMP/ABITests.xcresult" \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload XCTest result bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: A11Lab-abi-xctest-results
+          path: ${{ runner.temp }}/ABITests.xcresult
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Build iOS Simulator target
         run: >-

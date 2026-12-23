@@ -24,10 +24,30 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: "A11 Lab"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         CODE_SIGN_STYLE: Automatic
+        ENABLE_TESTABILITY: YES
+
+  iOS26ResearchTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: iOS26Research
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.ios26research.A11LabTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/A11Lab.app/A11Lab"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
 schemes:
   iOS26Research:
     build:
       targets:
         iOS26Research: all
+    test:
+      config: Debug
+      targets:
+        - iOS26ResearchTests
     run:
       config: Debug
