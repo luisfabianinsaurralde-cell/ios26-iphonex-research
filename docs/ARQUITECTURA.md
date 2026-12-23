@@ -4,7 +4,20 @@
 
 La primera compilación contiene una aplicación SwiftUI normal. Su función es verificar el flujo de trabajo Windows → GitHub → macOS/Xcode y establecer un destino mínimo de iOS 16.0.
 
-## Qué no hace
+## Hito 1: laboratorio de despacho simulado
+
+La app contiene un selector de cuatro operaciones de referencia relacionadas con APIs Mach/BSD y devuelve respuestas sintéticas deterministas. Esto permite comprobar la separación entre selección, despacho y resultado sin invocar el kernel anfitrión.
+
+El laboratorio NO:
+- ejecuta llamadas Mach o BSD reales;
+- crea procesos invitados;
+- ejecuta binarios Mach-O;
+- carga firmware, dyld shared cache ni componentes extraídos de un IPSW;
+- implementa XNU, SpringBoard o servicios de iOS 26.
+
+Los valores devueltos (ticks, guest_pid, guest_uid y timebase) son datos ficticios de demostración. No deben interpretarse como mediciones del dispositivo ni como resultados obtenidos de iOS 26.
+
+## Qué no hace el proyecto
 
 - No arranca un segundo kernel.
 - No ejecuta un root filesystem de iOS 26.
@@ -24,5 +37,5 @@ La primera compilación contiene una aplicación SwiftUI normal. Su función es 
 
 - Hito 0: workflow compila el target iOS Simulator y el target genérico iOS.
 - Hito 1: app anfitriona se instala y abre en el iPhone X mediante firma legítima.
-- Hito 2: prototipo separado de laboratorio que prueba estructuras de datos y despacho de llamadas simuladas, sin ejecutar firmware de Apple.
+- Hito 2: ampliar el laboratorio con pruebas unitarias del modelo de despacho, manteniendo las respuestas sintéticas y aisladas.
 - Hito 3: evaluación documentada de viabilidad antes de considerar cualquier ejecución de código invitado.

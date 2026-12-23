@@ -2,10 +2,7 @@ import SwiftUI
 import UIKit
 
 struct ContentView: View {
-    private var hostVersion: String {
-        UIDevice.current.systemVersion
-    }
-
+    private var hostVersion: String { UIDevice.current.systemVersion }
     private var deviceFamily: String {
         UIDevice.current.userInterfaceIdiom == .phone ? "iPhone" : "Otro dispositivo Apple"
     }
@@ -48,19 +45,39 @@ struct ContentView: View {
                             .font(.caption.weight(.bold))
                             .tracking(1.2)
                             .foregroundStyle(.secondary)
-
-                        infoRow("Familia", deviceFamily)
+                        infoRow("Familia detectada", deviceFamily)
                         Divider().overlay(Color.white.opacity(0.08))
                         infoRow("Versión iOS anfitrión", hostVersion)
                         Divider().overlay(Color.white.opacity(0.08))
                         infoRow("Deployment target", "iOS 16.0")
                         Divider().overlay(Color.white.opacity(0.08))
-                        infoRow("Arquitectura compilada", "ARM64 cuando se ejecuta en iPhone")
+                        infoRow("Arquitectura de ejecución", "ARM64 en iPhone")
                     }
                     .padding(16)
                     .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 18))
 
-                    Text("Esta pantalla confirma únicamente que la app anfitriona puede ejecutarse. No representa ni sustituye el SpringBoard, el kernel o los servicios de iOS 26.")
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("DISPOSITIVO OBJETIVO")
+                            .font(.caption.weight(.bold))
+                            .tracking(1.2)
+                            .foregroundStyle(.secondary)
+                        infoRow("Modelo", "iPhone X (A1901)")
+                        Divider().overlay(Color.white.opacity(0.08))
+                        infoRow("Identificador", "iPhone10,6")
+                        Divider().overlay(Color.white.opacity(0.08))
+                        infoRow("SoC", "Apple A11 Bionic")
+                        Divider().overlay(Color.white.opacity(0.08))
+                        infoRow("Plataforma", "t8015 · ARM64")
+                        Text("Estos datos describen el dispositivo objetivo del proyecto; no se obtienen por detección automática en esta pantalla.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(16)
+                    .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 18))
+
+                    GuestCallLabView()
+
+                    Text("Esta aplicación y su laboratorio son herramientas de investigación. No representan ni sustituyen el SpringBoard, el kernel o los servicios de iOS 26.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 2)
