@@ -1,19 +1,23 @@
-# iOS 26 / iPhone X Research
+# A11Lab — Fase 3: modelo ABI ARM64
 
-Proyecto experimental para estudiar la compatibilidad de componentes de software en un iPhone X (A11, iPhone10,6).
+Esta actualización agrega un laboratorio estático de compatibilidad ABI ARM64 a la app anfitriona ya existente.
 
-> **Estado real:** el repositorio contiene una app anfitriona SwiftUI, un diagnóstico de APIs públicas del iOS anfitrión y un laboratorio separado de despacho simulado. No ejecuta, virtualiza ni emula iOS 26. No modifica el firmware ni el arranque del iPhone.
+## Qué incluye
 
-## Fase 2: diagnóstico del anfitrión
+- Perfil de referencia ARM64 / LP64, con tipos y alineaciones documentados para Apple ARM64.
+- Layout de `mach_timebase_info_data_t` (`numer` y `denom`, ambos `uint32_t`).
+- Modelos escalares `pid_t`, `uid_t`, `uint64_t` y una referencia de puntero de 64 bits.
+- Serialización local de valores ilustrativos a bytes little-endian y comprobación de longitud.
+- Firmas de referencia de `mach_absolute_time`, `mach_timebase_info`, `getpid` y `getuid`, con modelo de argumentos y tipo de retorno.
 
-La app consulta, dentro del proceso anfitrión, `mach_absolute_time`, `mach_timebase_info`, `getpid` y `getuid`. Los resultados se muestran localmente y se identifican como `source = ios_host`. No son llamadas de un sistema invitado.
+## Límites
 
-El uso de `mach_absolute_time` se declara en `Resources/PrivacyInfo.xcprivacy` con el motivo de medir tiempo transcurrido entre eventos de la propia app. La aplicación no envía esos resultados a un servidor.
+Este laboratorio no implementa un ABI invitado completo. No ejecuta llamadas Mach/BSD, no invoca el kernel, no crea memoria o punteros invitados, no carga binarios, no interpreta código ARM64 y no valida compatibilidad con una compilación concreta de iOS 26. Los valores serializados son ejemplos estáticos creados dentro de la app.
 
-## Laboratorio de despacho simulado
+El diagnóstico del anfitrión y el laboratorio simulado de las fases anteriores permanecen separados.
 
-La app conserva cuatro operaciones de referencia que devuelven respuestas fijas de demostración. No llaman al kernel para simular un sistema invitado, no ejecutan código invitado y no consultan firmware de Apple.
+## Referencias técnicas
 
-## Compilación automática
-
-Cada push a `main` ejecuta XcodeGen y compila la aplicación para el simulador y para el destino genérico iOS. La IPA publicada por el workflow se compila sin firma y necesita firma legítima antes de poder instalarse.
+- Apple, Writing ARM64 code for Apple platforms: https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms
+- XNU, definición de `mach_timebase_info_data_t`: https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/mach_time.h
+- XNU, tipos Darwin `pid_t` y `uid_t`: https://github.com/apple-oss-distributions/xnu/blob/main/bsd/sys/_types.h

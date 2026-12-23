@@ -76,8 +76,9 @@ struct ContentView: View {
                     .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 18))
 
                     GuestCallLabView()
+                    ABICompatibilityLabView()
 
-                    Text("Esta aplicación y su laboratorio son herramientas de investigación. No representan ni sustituyen el SpringBoard, el kernel o los servicios de iOS 26.")
+                    Text("Esta aplicación y sus laboratorios son herramientas de investigación. No representan ni sustituyen el SpringBoard, el kernel o los servicios de iOS 26.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 2)
