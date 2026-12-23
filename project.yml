@@ -1,0 +1,31 @@
+name: iOS26Research
+options:
+  bundleIdPrefix: org.ios26research
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  iOS26Research:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.ios26research.A11Lab
+        PRODUCT_NAME: A11Lab
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "A11 Lab"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  iOS26Research:
+    build:
+      targets:
+        iOS26Research: all
+    run:
+      config: Debug
